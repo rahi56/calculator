@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tasbih / Mantra Counter</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom, #e0f7fa, #ffffff);
+        text-align: center;
+        padding: 20px;
+    }
+
+    h1 {
+        color: #2c3e50;
+    }
+
+    .card {
+        background: white;
+        max-width: 400px;
+        margin: auto;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    select, button {
+        padding: 10px;
+        font-size: 16px;
+        margin: 10px;
+        width: 80%;
+    }
+
+    button {
+        background: #009688;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #00796b;
+    }
+
+    .count {
+        font-size: 48px;
+        margin: 15px 0;
+        color: #e91e63;
+    }
+
+    .info {
+        font-size: 18px;
+        margin: 5px;
+    }
+
+    .mantra {
+        font-style: italic;
+        margin-top: 15px;
+        color: #555;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Tasbih</h1>
+
+<div class="card">
+
+    <label>Select Count Limit</label><br>
+    <select id="limit" onchange="changeLimit()">
+        <option value="33">33</option>
+        <option value="100" selected>100</option>
+        <option value="108">108</option>
+    </select>
+
+    <div class="count" id="count">0</div>
+
+    <div class="info">Tasbih Completed: <b id="tasbih">0</b></div>
+    <div class="info">Spiritual Goals: <b id="goal">0</b></div>
+
+    <button onclick="increment()">Count</button>
+    <button onclick="reset()">Reset</button>
+
+    <div class="mantra">
+    "SubhanAllah"
+    </div>
+
+</div>
+
+<script>
+    let count = 0;
+    let tasbih = 0;
+    let goal = 0;
+
+    let MAX_COUNT = 100;
+    const GOAL_TARGET = 10;
+
+    // Load saved data
+    if (localStorage.getItem("tasbihData")) {
+        const data = JSON.parse(localStorage.getItem("tasbihData"));
+        count = data.count;
+        tasbih = data.tasbih;
+        goal = data.goal;
+        MAX_COUNT = data.limit;
+        document.getElementById("limit").value = MAX_COUNT;
+    }
+
+    function increment() {
+        count++;
+
+        if (count > MAX_COUNT) {
+            count = 1;
+            tasbih++;
+
+            navigator.vibrate?.(100);
+
+            if (tasbih === GOAL_TARGET) {
+                goal++;
+                tasbih = 0;
+                alert("🎉 Spiritual Goal Completed!");
+            }
+        }
+
+        saveData();
+        updateUI();
+    }
+
+    function reset() {
+        if (confirm("Reset all progress?")) {
+            count = 0;
+            tasbih = 0;
+            goal = 0;
+            saveData();
+            updateUI();
+        }
+    }
+
+    function changeLimit() {
+        MAX_COUNT = parseInt(document.getElementById("limit").value);
+        count = 0;
+        saveData();
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById("count").innerText = count;
+        document.getElementById("tasbih").innerText = tasbih;
+        document.getElementById("goal").innerText = goal;
+    }
+
+    function saveData() {
+        localStorage.setItem("tasbihData", JSON.stringify({
+            count: count,
+            tasbih: tasbih,
+            goal: goal,
+            limit: MAX_COUNT
+        }));
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
